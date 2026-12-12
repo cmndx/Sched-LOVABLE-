@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>2nd Sem Class Schedule</title>
+<meta name="claude:search" content="An editable weekly college class schedule for the 2nd semester. Shows a 15-week strip color-coded by workload, a Christmas break gap, and Monday to Saturday class cards with times, rooms and sections. Like a class planner or timetable.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f5f1;--surf:#fff;--txt:#1d1d1b;--mut:#6b6a66;--bd:#e2e0d8;--acc:#2b5fd9;
+--orange:#f59a2f;--bright:#e5202e;--soft:#e8908f;--none:#c9c7bf;--brk:#7fb59a;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--surf:#212120;--txt:#efeee9;--mut:#a3a29c;--bd:#38372f;--acc:#7da2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161615;--surf:#212120;--txt:#efeee9;--mut:#a3a29c;--bd:#38372f;--acc:#7da2ff;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:20px;margin:0 0 2px}.sub{color:var(--mut);font-size:13px;margin-bottom:14px}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}
+.chip{flex:0 0 auto;min-width:44px;padding:8px 6px;border-radius:10px;border:2px solid transparent;background:var(--none);color:#111;font-weight:600;cursor:pointer;text-align:center;font-size:13px}
+.chip small{display:block;font-weight:500;font-size:10px;opacity:.8}
+.chip.sel{border-color:var(--txt)}
+.chip.cur{box-shadow:0 0 0 3px var(--acc)}
+.chip.brk{background:var(--brk);min-width:60px}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;padding:14px 16px;border-radius:14px;color:#111;margin-bottom:14px}
+.banner h2{margin:0;font-size:20px}.banner p{margin:0;font-size:13px;opacity:.85}
+.btns{display:flex;gap:6px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--surf);color:var(--txt);padding:6px 12px;border-radius:8px}
+button.p{background:var(--acc);color:#fff;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.day{background:var(--surf);border:1px solid var(--bd);border-radius:12px;padding:10px;min-height:150px}
+.day.today{border:2px solid var(--acc)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.dh b{font-size:14px}.dh span{color:var(--mut);font-size:12px}
+.cls{border-left:4px solid var(--acc);background:var(--bg);border-radius:8px;padding:7px 9px;margin-bottom:7px;cursor:pointer}
+.cls:hover{outline:1px solid var(--acc)}
+.cls .t{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}.cls .n{font-weight:600}.cls .r{font-size:12px;color:var(--mut)}
+.add{width:100%;border-style:dashed;color:var(--mut);font-size:13px}
+.off{text-align:center;padding:50px 10px;background:var(--surf);border:1px solid var(--bd);border-radius:12px}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--surf);color:var(--txt);padding:18px;width:min(360px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}
+input,select{width:100%;font:inherit;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--txt)}
+.row{display:flex;gap:8px}.row>div{flex:1}
+.foot{display:flex;justify-content:space-between;margin-top:14px}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-top:14px}
+.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style></head><body><div class="wrap">
+<h1>2nd Semester Schedule</h1><div class="sub" id="sub"></div>
+<div class="strip" id="strip"></div>
+<div class="banner" id="banner"></div>
+<div class="grid" id="grid"></div>
+<div class="leg">
+<span><i style="background:var(--orange)"></i>Weeks 3, 4, 7, 8, 11, 12</span>
+<span><i style="background:var(--bright)"></i>Weeks 5, 9, 13</span>
+<span><i style="background:var(--soft)"></i>Weeks 14, 15</span>
+<span><i style="background:var(--brk)"></i>Christmas break</span>
+<span><i style="background:var(--none)"></i>Other weeks</span>
+<button id="reset" style="margin-left:auto">Reset schedule</button></div>
+</div>
+<dialog id="dlg"><b id="dt">Edit class</b>
+<label>Course name</label><input id="fn" placeholder="CPE126">
+<div class="row"><div><label>Section</label><input id="fs" placeholder="A376"></div><div><label>Room</label><input id="fr" placeholder="C101 / Virtual"></div></div>
+<div class="row"><div><label>Start</label><input id="ft1" placeholder="2:30"></div><div><label>End</label><input id="ft2" placeholder="5:00"></div></div>
+<label>Day</label><select id="fd"></select>
+<div class="sub" style="margin:6px 0 0">Times 9–11 are AM, the rest PM.</div>
+<div class="foot"><button id="del">Delete</button><span><button id="cx">Cancel</button> <button class="p" id="sv">Save</button></span></div></dialog>
+<script>
+var DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var START=new Date(2026,10,23); // Mon Nov 23 2026 = week 1
+var BREAK_AFTER=5, RESUME=new Date(2027,0,4);
+var DEF=[
+["CPE126","A376","Virtual","2:30","5:00",0],["MATH116","A242","C101","6:15","7:30",0],["MEC101-2","A243","C109","7:30","8:45",0],
+["EECO","A251","C210","9:30","10:45",1],["ME141L-1","A382","H107","2:30","6:15",1],
+["CPE126L","A381","Virtual","2:30","6:15",2],["MATH116","A242","C101","6:15","7:30",2],["MEC101-2","A243","C109","7:30","8:45",2],
+["EECO","A251","C210","9:30","10:45",3],
+["MATH116","A242","Virtual","6:15","7:30",4],["MEC101-2","A243","C109","7:30","8:45",4],
+["EECO","A251","Virtual","9:30","10:45",5]];
+var KEY="sched-v1",data,editing=null,sel=1;
+function mk(a,i){return{id:i,name:a[0],sec:a[1],room:a[2],s:a[3],e:a[4],day:a[5]}}
+function load(){try{var v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}return DEF.map(mk)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+data=load();
+function weekStart(w){ if(w<=BREAK_AFTER){var d=new Date(START);d.setDate(d.getDate()+(w-1)*7);return d}
+ var d=new Date(RESUME);d.setDate(d.getDate()+(w-6)*7);return d}
+function wColor(w){ if([5,9,13].indexOf(w)>-1)return"var(--bright)"; if([14,15].indexOf(w)>-1)return"var(--soft)";
+ if([3,4,7,8,11,12].indexOf(w)>-1)return"var(--orange)"; return"var(--none)"}
+var today=new Date();today.setHours(0,0,0,0);
+function curWeek(){ // returns number, or "break", or 0
+ for(var w=1;w<=15;w++){var s=weekStart(w),e=new Date(s);e.setDate(e.getDate()+7);if(today>=s&&today<e)return w}
+ var e5=weekStart(5);e5.setDate(e5.getDate()+7);if(today>=e5&&today<RESUME)return"break";return 0}
+var cw=curWeek();
+sel=typeof cw==="number"&&cw>0?cw:(cw==="break"?"break":3);
+function fmt(d){return d.toLocaleDateString("en-US",{month:"short",day:"numeric"})}
+function mins(t){var p=t.split(":"),h=+p[0],m=+(p[1]||0);if(h<9)h+=12;return h*60+m}
+function pretty(t){var p=t.split(":");return p[0]+":"+(p[1]||"00")}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function render(){
+ document.getElementById("sub").textContent=(cw==="break"?"It's Christmas break right now":cw?"You are in week "+cw+" of 15":"Outside the semester dates")+" · Today is "+today.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+ var h="";
+ for(var w=1;w<=15;w++){
+  h+='<div class="chip'+(w===sel?" sel":"")+(w===cw?" cur":"")+'" data-w="'+w+'" style="background:'+wColor(w)+'">'+w+'<small>'+fmt(weekStart(w))+'</small></div>';
+  if(w===BREAK_AFTER)h+='<div class="chip brk'+(sel==="break"?" sel":"")+(cw==="break"?" cur":"")+'" data-w="break">Break<small>Dec 28–Jan 2</small></div>';
+ }
+ document.getElementById("strip").innerHTML=h;
+ var b=document.getElementById("banner"),g=document.getElementById("grid");
+ if(sel==="break"){
+  b.style.background="var(--brk)";
+  b.innerHTML='<div><h2>Christmas Break</h2><p>Classes resume Monday, Jan 4 (Week 6)</p></div>'+nav();
+  g.innerHTML='<div class="off" style="grid-column:1/-1">No classes this week. Rest up!</div>';
+ }else{
+  var s=weekStart(sel),e=new Date(s);e.setDate(e.getDate()+5);
+  b.style.background=wColor(sel);
+  b.innerHTML='<div><h2>Week '+sel+' of 15'+(sel===cw?' · This week':'')+'</h2><p>'+fmt(s)+' – '+fmt(e)+'</p></div>'+nav();
+  var o="";
+  for(var d=0;d<6;d++){
+   var dt=new Date(s);dt.setDate(dt.getDate()+d);
+   var list=data.filter(function(c){return c.day===d}).sort(function(a,b){return mins(a.s)-mins(b.s)});
+   o+='<div class="day'+(dt.getTime()===today.getTime()?" today":"")+'"><div class="dh"><b>'+DAYS[d]+'</b><span>'+fmt(dt)+'</span></div>';
+   list.forEach(function(c){
+    o+='<div class="cls" data-id="'+c.id+'"><div class="t">'+pretty(c.s)+' – '+pretty(c.e)+'</div><div class="n">'+esc(c.name)+' <span style="font-weight:400;color:var(--mut)">('+esc(c.sec)+')</span></div><div class="r">'+esc(c.room)+'</div></div>';
+   });
+   if(!list.length)o+='<div class="r" style="color:var(--mut);font-size:12px;margin-bottom:8px">No classes</div>';
+   o+='<button class="add" data-add="'+d+'">+ Add class</button></div>';
+  }
+  g.innerHTML=o;
+ }
+}
+function nav(){return'<div class="btns"><button data-nav="-1">‹ Prev</button><button data-nav="0">Today</button><button data-nav="1">Next ›</button></div>'}
+function step(n){
+ if(sel==="break"){sel=n>0?6:5;return}
+ var w=sel+n; if(w<1||w>15)return;
+ if(n>0&&sel===BREAK_AFTER){sel="break";return}
+ if(n<0&&sel===6){sel="break";return}
+ sel=w}
+document.addEventListener("click",function(ev){
+ var t=ev.target.closest("[data-w],[data-nav],[data-id],[data-add]");if(!t)return;
+ if(t.dataset.w){sel=t.dataset.w==="break"?"break":+t.dataset.w;render()}
+ else if(t.dataset.nav!==undefined){var n=+t.dataset.nav;if(n===0)sel=typeof cw==="number"&&cw>0?cw:(cw==="break"?"break":sel);else step(n);render()}
+ else if(t.dataset.id!==undefined)openDlg(data.filter(function(c){return c.id==t.dataset.id})[0])
+ else openDlg(null,+t.dataset.add)});
+var dlg=document.getElementById("dlg"),$=function(i){return document.getElementById(i)};
+$("fd").innerHTML=DAYS.map(function(d,i){return'<option value="'+i+'">'+d+'</option>'}).join("");
+function openDlg(c,day){editing=c;$("dt").textContent=c?"Edit class":"Add class";
+ $("fn").value=c?c.name:"";$("fs").value=c?c.sec:"";$("fr").value=c?c.room:"";$("ft1").value=c?c.s:"";$("ft2").value=c?c.e:"";$("fd").value=c?c.day:day;
+ $("del").style.visibility=c?"visible":"hidden";dlg.showModal()}
+$("cx").onclick=function(){dlg.close()};
+$("sv").onclick=function(){
+ var s=$("ft1").value.trim(),e=$("ft2").value.trim(),n=$("fn").value.trim();
+ if(!n||!/^\d{1,2}(:\d{2})?$/.test(s)||!/^\d{1,2}(:\d{2})?$/.test(e)){alert&&0;$("ft1").style.borderColor=$("ft2").style.borderColor="var(--bright)";if(!n)$("fn").focus();return}
+ $("ft1").style.borderColor=$("ft2").style.borderColor="";
+ var o={name:n,sec:$("fs").value.trim(),room:$("fr").value.trim(),s:s,e:e,day:+$("fd").value};
+ if(editing)Object.assign(editing,o);else{o.id=Date.now();data.push(o)}
+ save();dlg.close();render()};
+$("del").onclick=function(){data=data.filter(function(c){return c!==editing});save();dlg.close();render()};
+var armed=false;
+$("reset").onclick=function(){var b=$("reset");if(!armed){armed=true;b.textContent="Click again to confirm";setTimeout(function(){armed=false;b.textContent="Reset schedule"},3000);return}
+ armed=false;b.textContent="Reset schedule";data=DEF.map(mk);save();render()};
+render();
+</script></body></html>
